@@ -61,6 +61,61 @@ monitor:
     - "mg.notion.so"
     - "medium.com"
 
+  # 多源配置 - 各信息源的独立配置
+  sources:
+    # EigenFlux 情报网络
+    eigenflux:
+      enabled: true
+      limit: 30                    # 每次拉取条数
+      min_score_to_collect: 0      # 入库最低分数 (0-100)，0=全部入库由AI评分
+      
+      # 筛选关键词（为空则使用采集器默认值）
+      filter_keywords:
+        - "AI social"
+        - "social network"
+        - "digital twin"
+        - "AI avatar"
+        - "AI agent"
+        - "virtual companion"
+        - "AI companion"
+        - "character AI"
+        - "AI matchmaking"
+        - "AI dating"
+        - "AI friendship"
+        - "AI community"
+        - "AI clone"
+        - "AI representation"
+        - "AI personality"
+        - "Elys"
+        - "MultiOn"
+        - "Pika"
+        - "Character.AI"
+        - "Replika"
+        - "AI社交"
+        - "AI陪伴"
+        - "虚拟伴侣"
+        - "AI分身"
+        - "数字人社交"
+      
+      # 相关领域
+      filter_domains:
+        - "artificial intelligence"
+        - "social media"
+        - "social networking"
+        - "technology"
+        - "startups"
+        - "product management"
+        - "business"
+      
+      # 排除词
+      exclude_keywords:
+        - "military"
+        - "defense"
+        - "weapon"
+        - "warfare"
+        - "AI security"
+        - "cybersecurity"
+
   # 自定义 RSS 信息源（可选，在默认源基础上追加）
   rss_feeds:
     # === YouTube 频道（本地RSSHub） ===

@@ -4,6 +4,7 @@ from .base import RawItem, BaseCollector
 from .twitter import TwitterCollector
 from .reddit import RedditCollector
 from .demo import DemoCollector
+from .eigenflux import EigenFluxCollector
 
 __all__ = [
     "RawItem",
@@ -11,4 +12,5 @@ __all__ = [
     "TwitterCollector",
     "RedditCollector",
     "DemoCollector",
+    "EigenFluxCollector",
 ]

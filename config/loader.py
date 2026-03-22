@@ -90,3 +90,9 @@ def get_tara_context() -> str:
         if keep:
             sections.append(line)
     return "\n".join(sections)[:2000]
+
+
+def get_sources_config() -> dict:
+    """获取多源配置（如 eigenflux, rss 等）"""
+    config = get_monitor_config()
+    return config.get("sources", {})

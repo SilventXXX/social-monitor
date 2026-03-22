@@ -17,6 +17,7 @@ class ItemPlatform(str, Enum):
     GITHUB = "github"
     RSS = "rss"
     GMAIL = "gmail"
+    EIGENFLUX = "eigenflux"
 
 
 class Base(DeclarativeBase):
