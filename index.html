@@ -1,0 +1,1082 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff8ee">
+  <title>真假人类检测仪</title>
+  <meta name="description" content="答 6 题，看看你的人味信号有多强。">
+  <style>
+    :root {
+      --paper: #fff8ee;
+      --ink: #171717;
+      --muted: #6c6259;
+      --line: rgba(23, 23, 23, 0.1);
+      --pink: #ff4f91;
+      --blue: #2b7fff;
+      --mint: #33c584;
+      --yellow: #ffd34d;
+      --coral: #ff875c;
+      --white: #ffffff;
+      --shadow: 0 18px 52px rgba(36, 22, 12, 0.12), 0 2px 8px rgba(36, 22, 12, 0.05);
+      --soft-shadow: 0 10px 28px rgba(36, 22, 12, 0.1);
+      --ease: cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Inter", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      letter-spacing: 0;
+    }
+
+    body {
+      min-height: 100svh;
+      overflow-x: hidden;
+    }
+
+    button {
+      border: 0;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .shell {
+      width: min(100%, 460px);
+      min-height: 100svh;
+      margin: 0 auto;
+      padding: 18px 16px calc(28px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      isolation: isolate;
+      overflow-x: hidden;
+    }
+
+    .shell::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        linear-gradient(rgba(23, 23, 23, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(23, 23, 23, 0.045) 1px, transparent 1px),
+        var(--paper);
+      background-size: 34px 34px;
+    }
+
+    .shell::after {
+      content: "";
+      position: fixed;
+      inset: auto 0 0;
+      height: 36%;
+      z-index: -1;
+      background: linear-gradient(180deg, rgba(255, 248, 238, 0), rgba(255, 248, 238, 0.96));
+      pointer-events: none;
+    }
+
+    .topbar {
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: var(--paper);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      flex: 0 0 auto;
+      box-shadow: 0 5px 14px rgba(23, 23, 23, 0.18);
+    }
+
+    .pill {
+      min-height: 34px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.76);
+      box-shadow: inset 0 0 0 1px var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .hero {
+      padding: 22px 2px 14px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--pink);
+      box-shadow: 0 0 0 5px rgba(255, 79, 145, 0.14);
+      flex: 0 0 auto;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 100%;
+      font-size: clamp(38px, 11.2vw, 46px);
+      line-height: 0.98;
+      font-weight: 950;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+    }
+
+    .hero-copy {
+      margin: 14px 0 0;
+      max-width: 28em;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.72;
+      text-wrap: pretty;
+    }
+
+    .stage {
+      flex: 1;
+      display: flex;
+      align-items: stretch;
+      padding-top: 10px;
+    }
+
+    .panel {
+      width: 100%;
+      min-height: 480px;
+      background: rgba(255, 255, 255, 0.82);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(23, 23, 23, 0.06);
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+    }
+
+    .visual {
+      min-height: 148px;
+      padding: 22px 22px 12px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        linear-gradient(135deg, rgba(255, 211, 77, 0.55), rgba(255, 79, 145, 0.1) 48%, rgba(43, 127, 255, 0.18)),
+        #fffaf1;
+      border-bottom: 1px solid rgba(23, 23, 23, 0.06);
+    }
+
+    .signal {
+      width: 190px;
+      height: 112px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .face {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: var(--white);
+      box-shadow: var(--soft-shadow), inset 0 -7px 0 rgba(255, 211, 77, 0.38);
+      position: relative;
+      transform: rotate(-2deg);
+      transition: transform 260ms var(--ease);
+    }
+
+    .eye {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--ink);
+      position: absolute;
+      top: 43px;
+    }
+
+    .eye.left {
+      left: 34px;
+    }
+
+    .eye.right {
+      right: 34px;
+    }
+
+    .mouth {
+      position: absolute;
+      left: 39px;
+      top: 68px;
+      width: 34px;
+      height: 16px;
+      border: 4px solid var(--ink);
+      border-top: 0;
+      border-radius: 0 0 34px 34px;
+    }
+
+    .blush {
+      width: 18px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 79, 145, 0.35);
+      position: absolute;
+      top: 62px;
+    }
+
+    .blush.left {
+      left: 17px;
+    }
+
+    .blush.right {
+      right: 17px;
+    }
+
+    .ring {
+      position: absolute;
+      border: 2px solid rgba(23, 23, 23, 0.12);
+      border-radius: 999px;
+      transform: rotate(-10deg);
+    }
+
+    .ring.one {
+      width: 176px;
+      height: 70px;
+      animation: orbit 8s linear infinite;
+    }
+
+    .ring.two {
+      width: 150px;
+      height: 54px;
+      border-color: rgba(255, 79, 145, 0.28);
+      transform: rotate(18deg);
+      animation: orbitBack 9s linear infinite;
+    }
+
+    .chip {
+      position: absolute;
+      min-width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      font-weight: 950;
+      color: var(--ink);
+      box-shadow: 0 8px 18px rgba(36, 22, 12, 0.14);
+    }
+
+    .chip.a {
+      left: 5px;
+      top: 17px;
+      background: var(--mint);
+    }
+
+    .chip.b {
+      right: 0;
+      bottom: 12px;
+      background: var(--yellow);
+    }
+
+    .chip.c {
+      right: 18px;
+      top: 0;
+      background: var(--blue);
+      color: var(--white);
+    }
+
+    .content {
+      padding: 24px 22px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      height: 8px;
+      flex: 1;
+      border-radius: 999px;
+      background: rgba(23, 23, 23, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--pink), var(--coral), var(--yellow));
+      transition: width 320ms var(--ease);
+    }
+
+    .question {
+      min-height: 78px;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 25px;
+      line-height: 1.18;
+      font-weight: 950;
+      text-wrap: balance;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+
+    .option {
+      width: 100%;
+      min-height: 58px;
+      padding: 14px 15px;
+      border-radius: 18px;
+      display: grid;
+      grid-template-columns: 26px 1fr;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      background: var(--white);
+      box-shadow: inset 0 0 0 1px rgba(23, 23, 23, 0.08);
+      transition-property: transform, box-shadow, background-color;
+      transition-duration: 180ms;
+      transition-timing-function: var(--ease);
+    }
+
+    .option:active {
+      transform: scale(0.96);
+    }
+
+    .option:hover {
+      box-shadow: inset 0 0 0 1px rgba(23, 23, 23, 0.16), 0 8px 22px rgba(36, 22, 12, 0.08);
+    }
+
+    .option-key {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: #f3eadb;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 950;
+    }
+
+    .option-text {
+      min-width: 0;
+      font-size: 15px;
+      line-height: 1.45;
+      font-weight: 760;
+    }
+
+    .foot {
+      min-height: 64px;
+      padding: 0 22px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+      text-wrap: pretty;
+    }
+
+    .ghost {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: rgba(23, 23, 23, 0.06);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 850;
+      transition-property: transform, background-color, color;
+      transition-duration: 180ms;
+      transition-timing-function: var(--ease);
+    }
+
+    .ghost:active {
+      transform: scale(0.96);
+    }
+
+    .ghost:hover {
+      background: var(--ink);
+      color: var(--white);
+    }
+
+    .result-view {
+      display: none;
+    }
+
+    .result-mode .quiz-view {
+      display: none;
+    }
+
+    .result-mode .result-view {
+      display: grid;
+    }
+
+    .result-card {
+      padding: 24px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .score-wrap {
+      display: grid;
+      grid-template-columns: 118px 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .meter {
+      width: 118px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background:
+        conic-gradient(var(--pink) 0deg, var(--coral) var(--angle), rgba(23, 23, 23, 0.08) var(--angle) 360deg);
+      box-shadow: var(--soft-shadow);
+      position: relative;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .meter::after {
+      content: "";
+      position: absolute;
+      inset: 11px;
+      border-radius: inherit;
+      background: var(--white);
+      box-shadow: inset 0 0 0 1px rgba(23, 23, 23, 0.06);
+    }
+
+    .meter strong {
+      z-index: 1;
+      font-size: 31px;
+      font-weight: 950;
+    }
+
+    .meter span {
+      z-index: 1;
+      margin-top: 38px;
+      position: absolute;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 850;
+    }
+
+    .result-title {
+      display: grid;
+      gap: 8px;
+    }
+
+    .result-title h2 {
+      font-size: 27px;
+    }
+
+    .badge {
+      width: max-content;
+      max-width: 100%;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #171717;
+      color: #fff8ee;
+      font-size: 12px;
+      font-weight: 900;
+      white-space: normal;
+    }
+
+    .copy {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.75;
+      text-wrap: pretty;
+    }
+
+    .receipt {
+      display: grid;
+      gap: 8px;
+      padding: 14px;
+      border-radius: 18px;
+      background: #fff4df;
+      box-shadow: inset 0 0 0 1px rgba(23, 23, 23, 0.06);
+    }
+
+    .receipt-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .receipt-row b {
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .primary,
+    .secondary {
+      min-height: 48px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 900;
+      transition-property: transform, box-shadow, background-color;
+      transition-duration: 180ms;
+      transition-timing-function: var(--ease);
+    }
+
+    .primary {
+      background: var(--ink);
+      color: var(--paper);
+      box-shadow: 0 12px 24px rgba(23, 23, 23, 0.16);
+    }
+
+    .secondary {
+      background: #fff4df;
+      color: var(--ink);
+      box-shadow: inset 0 0 0 1px rgba(23, 23, 23, 0.08);
+    }
+
+    .primary:active,
+    .secondary:active {
+      transform: scale(0.96);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      transform: translate(-50%, 18px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 20;
+      width: min(calc(100% - 32px), 360px);
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(23, 23, 23, 0.92);
+      color: var(--white);
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      transition-property: transform, opacity;
+      transition-duration: 220ms;
+      transition-timing-function: var(--ease);
+    }
+
+    .toast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+
+    .float {
+      position: absolute;
+      border-radius: 999px;
+      box-shadow: 0 8px 22px rgba(36, 22, 12, 0.1);
+      pointer-events: none;
+    }
+
+    .float.one {
+      width: 48px;
+      height: 22px;
+      background: var(--pink);
+      left: 16px;
+      top: 92px;
+      transform: rotate(-12deg);
+    }
+
+    .float.two {
+      width: 32px;
+      height: 32px;
+      background: var(--mint);
+      right: 24px;
+      top: 118px;
+    }
+
+    .float.three {
+      width: 44px;
+      height: 18px;
+      background: var(--blue);
+      right: 82px;
+      bottom: 28px;
+      transform: rotate(13deg);
+    }
+
+    @keyframes orbit {
+      to {
+        transform: rotate(350deg);
+      }
+    }
+
+    @keyframes orbitBack {
+      to {
+        transform: rotate(-342deg);
+      }
+    }
+
+    @media (min-width: 760px) {
+      .shell {
+        width: min(100%, 980px);
+        padding: 26px 30px 34px;
+      }
+
+      .hero {
+        padding-top: 42px;
+      }
+
+      h1 {
+        max-width: 11em;
+        font-size: 64px;
+      }
+
+      .stage {
+        align-items: center;
+      }
+
+      .panel {
+        min-height: 520px;
+        grid-template-columns: 44% 56%;
+        grid-template-rows: 1fr auto;
+      }
+
+      .visual {
+        min-height: 100%;
+        border-bottom: 0;
+        border-right: 1px solid rgba(23, 23, 23, 0.06);
+      }
+
+      .content {
+        padding: 42px 38px 24px;
+      }
+
+      .foot {
+        grid-column: 2;
+        padding: 0 38px 34px;
+      }
+
+      .signal {
+        transform: scale(1.28);
+      }
+
+      .result-card {
+        grid-column: 2;
+        padding: 48px 38px 28px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .shell {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+
+      h1 {
+        font-size: 39px;
+      }
+
+      h2 {
+        font-size: 22px;
+      }
+
+      .score-wrap {
+        grid-template-columns: 96px 1fr;
+        gap: 14px;
+      }
+
+      .meter {
+        width: 96px;
+      }
+
+      .meter strong {
+        font-size: 25px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell" id="app">
+    <span class="float one"></span>
+    <span class="float two"></span>
+    <span class="float three"></span>
+
+    <header class="topbar" aria-label="页面信息">
+      <div class="brand"><span class="brand-mark">?</span><span>Steven 的 Tara</span></div>
+      <div class="pill"><span>vibe club</span><span id="stepPill">0/6</span></div>
+    </header>
+
+    <section class="hero" aria-labelledby="title">
+      <div class="eyebrow"><span class="dot"></span><span>这里都是真人吗</span></div>
+      <h1 id="title">测测你是不是<br>真人</h1>
+      <p class="hero-copy">不是 CAPTCHA，也不抓浏览器指纹。只看你有没有那些很难伪装的人类小动作。</p>
+    </section>
+
+    <section class="stage">
+      <div class="panel quiz-view" aria-live="polite">
+        <div class="visual" aria-hidden="true">
+          <div class="signal">
+            <span class="ring one"></span>
+            <span class="ring two"></span>
+            <span class="chip a">人</span>
+            <span class="chip b">?</span>
+            <span class="chip c">AI</span>
+            <div class="face" id="face">
+              <span class="eye left"></span>
+              <span class="eye right"></span>
+              <span class="mouth"></span>
+              <span class="blush left"></span>
+              <span class="blush right"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="content">
+          <div class="progress-row">
+            <span id="progressText">第 1 题</span>
+            <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+          </div>
+          <div class="question"><h2 id="questionText"></h2></div>
+          <div class="options" id="options"></div>
+        </div>
+
+        <footer class="foot">
+          <p class="small" id="hint">认真一点也行，乱选也很人类。</p>
+          <button class="ghost" type="button" id="backBtn" aria-label="回到上一题">上一步</button>
+        </footer>
+      </div>
+
+      <div class="panel result-view">
+        <div class="visual" aria-hidden="true">
+          <div class="signal">
+            <span class="ring one"></span>
+            <span class="ring two"></span>
+            <span class="chip a">真</span>
+            <span class="chip b">人</span>
+            <span class="chip c">?</span>
+            <div class="face">
+              <span class="eye left"></span>
+              <span class="eye right"></span>
+              <span class="mouth"></span>
+              <span class="blush left"></span>
+              <span class="blush right"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="result-card">
+          <div class="score-wrap">
+            <div class="meter" id="meter" style="--angle: 0deg;"><strong id="score">0</strong><span>人味信号</span></div>
+            <div class="result-title">
+              <div class="badge" id="badge">检测中</div>
+              <h2 id="resultName">你像一个正在加载的人</h2>
+            </div>
+          </div>
+          <p class="copy" id="resultCopy"></p>
+          <div class="receipt" id="receipt"></div>
+          <div class="actions">
+            <button class="primary" type="button" id="copyBtn">复制结果</button>
+            <button class="secondary" type="button" id="againBtn">再测一次</button>
+          </div>
+          <p class="small">Tara 小声备注：AI 不负责替你当人，AI 负责帮你找到别的真人。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const questions = [
+      {
+        text: "朋友发来「在吗」，你脑子里先弹出什么？",
+        hint: "第一反应，别修饰。",
+        options: [
+          { text: "完了，先回一个「在」再等审判", score: 16, tag: "预期焦虑" },
+          { text: "我等 3 分钟，显得我也有生活", score: 18, tag: "社交排练" },
+          { text: "直接问：啥事？", score: 8, tag: "高效模式" }
+        ]
+      },
+      {
+        text: "打「哈哈哈哈哈哈」时，你会删除几个哈？",
+        hint: "人类常常在笑声里调参。",
+        options: [
+          { text: "会，太多显假，太少显冷", score: 19, tag: "笑声校准" },
+          { text: "不删，我笑得像瀑布", score: 14, tag: "情绪直给" },
+          { text: "我一般只回「笑死」", score: 10, tag: "省电幽默" }
+        ]
+      },
+      {
+        text: "看到验证码让你选红绿灯，你会？",
+        hint: "此题专治「我不是机器人」。",
+        options: [
+          { text: "开始怀疑那半根杆子算不算红绿灯", score: 18, tag: "边界意识" },
+          { text: "选完还担心自己冤枉了一块像素", score: 20, tag: "像素良心" },
+          { text: "闭眼交卷，错了再来", score: 9, tag: "硬闯人生" }
+        ]
+      },
+      {
+        text: "别人说「没事」，你通常怎么理解？",
+        hint: "中文社交听力考试。",
+        options: [
+          { text: "这绝对有事，但我先轻轻敲门", score: 20, tag: "情绪探测" },
+          { text: "可能真没事，也可能明天有事", score: 17, tag: "延迟雷达" },
+          { text: "收到，没事就是没事", score: 7, tag: "字面主义" }
+        ]
+      },
+      {
+        text: "你会不会突然被一首旧歌击中？",
+        hint: "如果会，说明缓存很深。",
+        options: [
+          { text: "会，前奏 2 秒，我已经回到那年夏天", score: 20, tag: "回忆缓存" },
+          { text: "偶尔会，但我嘴硬说只是旋律好", score: 16, tag: "嘴硬心软" },
+          { text: "不太会，我主要听白噪音", score: 8, tag: "低波动" }
+        ]
+      },
+      {
+        text: "如果 Tara 帮你找到了一个同路人，你更想先说？",
+        hint: "最后一题，真人入口题。",
+        options: [
+          { text: "听说你也在过这段日子", score: 19, tag: "同路人雷达" },
+          { text: "我不知道怎么开口，但我真的想聊聊", score: 21, tag: "诚实开场" },
+          { text: "先让 Tara 替我破冰，我在旁边偷看", score: 15, tag: "第三人在场" }
+        ]
+      }
+    ];
+
+    const results = [
+      {
+        min: 108,
+        name: "高浓度真人",
+        badge: "真人概率：过于明显",
+        copy: "你的人味信号太强了：会犹豫，会脑补，会在一句「没事」里听出十七层意思。AI 可以学你的句式，但很难学会你这种边心软边嘴硬的实时波动。"
+      },
+      {
+        min: 92,
+        name: "温热真人",
+        badge: "真人概率：稳定发光",
+        copy: "你很像那种表面还行、内心有小剧场的人。你不会把所有情绪摊开，但会在关键时刻多问一句、多删一个哈、多给别人留一点余地。"
+      },
+      {
+        min: 74,
+        name: "半自动真人",
+        badge: "真人概率：正在同步",
+        copy: "你有一点系统化，但还没把人味丢掉。你会想省事，也会突然心软；会装作无所谓，也会被旧歌拽回某个瞬间。"
+      },
+      {
+        min: 0,
+        name: "可疑但可爱",
+        badge: "真人概率：需要复测",
+        copy: "你看起来太冷静了，像刚更新完的版本。但没关系，会认真做这种测试本身就已经暴露了一点人类痕迹。"
+      }
+    ];
+
+    let step = 0;
+    let answers = [];
+
+    const app = document.getElementById("app");
+    const stepPill = document.getElementById("stepPill");
+    const progressText = document.getElementById("progressText");
+    const progressFill = document.getElementById("progressFill");
+    const questionText = document.getElementById("questionText");
+    const optionsHost = document.getElementById("options");
+    const hint = document.getElementById("hint");
+    const backBtn = document.getElementById("backBtn");
+    const face = document.getElementById("face");
+    const scoreEl = document.getElementById("score");
+    const meter = document.getElementById("meter");
+    const badge = document.getElementById("badge");
+    const resultName = document.getElementById("resultName");
+    const resultCopy = document.getElementById("resultCopy");
+    const receipt = document.getElementById("receipt");
+    const copyBtn = document.getElementById("copyBtn");
+    const againBtn = document.getElementById("againBtn");
+    const toast = document.getElementById("toast");
+
+    function renderQuestion() {
+      const current = questions[step];
+      app.classList.remove("result-mode");
+      stepPill.textContent = `${step + 1}/${questions.length}`;
+      progressText.textContent = `第 ${step + 1} 题`;
+      progressFill.style.width = `${(step / questions.length) * 100}%`;
+      questionText.textContent = current.text;
+      hint.textContent = current.hint;
+      backBtn.style.visibility = step === 0 ? "hidden" : "visible";
+      optionsHost.innerHTML = "";
+      current.options.forEach((option, index) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option";
+        btn.innerHTML = `<span class="option-key">${String.fromCharCode(65 + index)}</span><span class="option-text">${option.text}</span>`;
+        btn.addEventListener("click", () => choose(option));
+        optionsHost.appendChild(btn);
+      });
+    }
+
+    function choose(option) {
+      answers[step] = option;
+      face.style.transform = `rotate(${step % 2 === 0 ? 3 : -5}deg) scale(1.04)`;
+      window.setTimeout(() => {
+        face.style.transform = "rotate(-2deg)";
+      }, 160);
+
+      if (step < questions.length - 1) {
+        step += 1;
+        renderQuestion();
+      } else {
+        renderResult();
+      }
+    }
+
+    function renderResult() {
+      const total = answers.reduce((sum, item) => sum + item.score, 0);
+      const percent = Math.min(99, Math.round((total / 114) * 100));
+      const result = results.find(item => total >= item.min) || results[results.length - 1];
+      app.classList.add("result-mode");
+      stepPill.textContent = `${questions.length}/${questions.length}`;
+      progressFill.style.width = "100%";
+      scoreEl.textContent = percent;
+      meter.style.setProperty("--angle", `${Math.round(percent * 3.6)}deg`);
+      badge.textContent = result.badge;
+      resultName.textContent = result.name;
+      resultCopy.textContent = result.copy;
+      receipt.innerHTML = answers.map((answer, index) => `
+        <div class="receipt-row">
+          <span>信号 ${String(index + 1).padStart(2, "0")} · ${answer.tag}</span>
+          <b>+${answer.score}</b>
+        </div>
+      `).join("");
+    }
+
+    function showToast(text) {
+      toast.textContent = text;
+      toast.classList.add("show");
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function resultText() {
+      return `我刚测了「真假人类检测仪」：${resultName.textContent}，人味信号 ${scoreEl.textContent}%。这里都是真人吗？先测一下。`;
+    }
+
+    backBtn.addEventListener("click", () => {
+      if (step === 0) return;
+      step -= 1;
+      answers = answers.slice(0, step);
+      renderQuestion();
+    });
+
+    async function copyToClipboard(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (err) {
+        const helper = document.createElement("textarea");
+        helper.value = text;
+        helper.setAttribute("readonly", "");
+        helper.style.position = "fixed";
+        helper.style.opacity = "0";
+        document.body.appendChild(helper);
+        helper.select();
+        let ok = false;
+        try {
+          ok = document.execCommand("copy");
+        } catch (copyErr) {
+          ok = false;
+        }
+        helper.remove();
+        return ok;
+      }
+    }
+
+    copyBtn.addEventListener("click", async () => {
+      const ok = await copyToClipboard(resultText());
+      showToast(ok ? "结果已复制，去拷问一个朋友" : "复制失败了，截图带走也算真人行为");
+    });
+
+    againBtn.addEventListener("click", () => {
+      step = 0;
+      answers = [];
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    renderQuestion();
+  </script>
+</body>
+</html>
